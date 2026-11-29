@@ -1,0 +1,798 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Audacity Chart Page</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #edf0f3;
+        --panel: #ffffff;
+        --panel-2: #f4f7f9;
+        --ink: #18222e;
+        --muted: #57687a;
+        --line: #d3dbe2;
+        --line-strong: #b7c3cf;
+        --accent: #1c5da3;
+        --accent-ink: #ffffff;
+        --accent-soft: #e2edf8;
+        --warn-bg: #fdf0e3;
+        --warn-ink: #8a4d0f;
+        --good: #1e7a46;
+        --near: #8a4d0f;
+        --radius: 10px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0e1319;
+          --panel: #171f29;
+          --panel-2: #1d2733;
+          --ink: #e7eef5;
+          --muted: #9db0c2;
+          --line: #2b3846;
+          --line-strong: #3d5066;
+          --accent: #6aa9e8;
+          --accent-ink: #0c1622;
+          --accent-soft: #22354a;
+          --warn-bg: #3a2a17;
+          --warn-ink: #f0bd7e;
+          --good: #5fc78c;
+          --near: #f0bd7e;
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Libre Franklin", system-ui, -apple-system, "Segoe UI", sans-serif;
+        font-size: 16px;
+        line-height: 1.45;
+      }
+      .wrap {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 20px 16px 56px;
+      }
+      h1 {
+        font-size: clamp(26px, 4.5vw, 38px);
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        margin: 4px 0 6px;
+        line-height: 1.1;
+      }
+      .lede {
+        color: var(--muted);
+        max-width: 62ch;
+        margin: 0 0 18px;
+        font-size: 15px;
+      }
+      h2 {
+        font-size: 20px;
+        font-weight: 800;
+        letter-spacing: -0.01em;
+        margin: 0 0 4px;
+      }
+      .section-note {
+        color: var(--muted);
+        font-size: 13.5px;
+        margin: 0 0 12px;
+        max-width: 72ch;
+      }
+      section { margin-top: 30px; }
+
+      /* ---------- control panel ---------- */
+      .panel {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 16px;
+      }
+      @media (min-width: 960px) {
+        .panel.controls { position: sticky; top: 10px; z-index: 5; box-shadow: 0 6px 22px rgba(10, 25, 45, 0.10); }
+      }
+      .controls-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+      @media (min-width: 760px) {
+        .controls-grid { grid-template-columns: 2.2fr 1fr 0.8fr; }
+      }
+      label.field-label {
+        display: block;
+        font-size: 12.5px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin-bottom: 6px;
+      }
+      input[type="text"], input[type="number"], select {
+        width: 100%;
+        font: inherit;
+        color: var(--ink);
+        background: var(--panel-2);
+        border: 1px solid var(--line-strong);
+        border-radius: 8px;
+        padding: 11px 12px;
+      }
+      input#pattern {
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-size: 19px;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+      }
+      input:focus-visible, select:focus-visible, button:focus-visible {
+        outline: 3px solid var(--accent);
+        outline-offset: 1px;
+      }
+      .presets {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 12px;
+        align-items: center;
+      }
+      .presets span {
+        font-size: 13px;
+        color: var(--muted);
+        font-weight: 600;
+      }
+      button.preset {
+        font: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        color: var(--ink);
+        background: var(--panel-2);
+        border: 1px solid var(--line-strong);
+        border-radius: 999px;
+        padding: 6px 12px;
+        cursor: pointer;
+      }
+      button.preset:hover { border-color: var(--accent); color: var(--accent); }
+      .stats {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 22px;
+        margin-top: 14px;
+        padding-top: 12px;
+        border-top: 1px solid var(--line);
+        font-size: 14px;
+      }
+      .stats .stat b {
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-weight: 600;
+      }
+      .stats .stat span { color: var(--muted); margin-right: 6px; }
+      .error-box {
+        display: none;
+        margin-top: 12px;
+        background: var(--warn-bg);
+        color: var(--warn-ink);
+        border-radius: 8px;
+        padding: 10px 12px;
+        font-size: 14px;
+        font-weight: 600;
+      }
+      .error-box.show { display: block; }
+
+      /* ---------- scale strip ---------- */
+      .strip {
+        display: flex;
+        margin-top: 14px;
+        border: 1px solid var(--line-strong);
+        border-radius: 8px;
+        overflow: hidden;
+      }
+      .strip .seg {
+        background: var(--accent-soft);
+        border-right: 1px solid var(--line-strong);
+        padding: 8px 4px 7px;
+        text-align: center;
+        min-width: 0;
+        overflow: hidden;
+      }
+      .strip .seg:last-child { border-right: none; }
+      .strip .seg:nth-child(even) { background: var(--panel-2); }
+      .strip .seg .u {
+        display: block;
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-weight: 600;
+        font-size: 15px;
+        white-space: nowrap;
+      }
+      .strip .seg .c {
+        display: block;
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-size: 11px;
+        color: var(--muted);
+        white-space: nowrap;
+      }
+      .strip-caption {
+        font-size: 12.5px;
+        color: var(--muted);
+        margin-top: 6px;
+      }
+
+      /* ---------- tables ---------- */
+      .table-card {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        overflow: hidden;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+      }
+      caption {
+        text-align: left;
+        padding: 12px 14px 0;
+        font-weight: 700;
+        font-size: 14.5px;
+      }
+      th, td {
+        padding: 8px 10px;
+        text-align: left;
+        vertical-align: top;
+        border-top: 1px solid var(--line);
+      }
+      thead th {
+        border-top: none;
+        font-size: 11.5px;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: var(--muted);
+        background: var(--panel-2);
+        white-space: nowrap;
+      }
+      tbody tr.root-row { background: var(--accent-soft); font-weight: 600; }
+      td.num, th.num { font-family: "IBM Plex Mono", ui-monospace, monospace; font-weight: 500; white-space: nowrap; }
+      td.cp { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 13px; line-height: 1.5; white-space: nowrap; }
+      td.cp .down { color: var(--muted); }
+      .dev-good { color: var(--good); font-weight: 600; }
+      .dev-near { color: var(--near); font-weight: 600; }
+      .dev-far { color: var(--muted); }
+      .name-cell { font-weight: 600; }
+      .sub { display: block; font-weight: 400; font-size: 12px; color: var(--muted); }
+
+      .two-col {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 22px;
+        align-items: start;
+      }
+      @media (min-width: 1020px) {
+        .two-col { grid-template-columns: 1fr 1fr; }
+      }
+
+      /* ---------- converter ---------- */
+      .converter {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+      @media (min-width: 640px) {
+        .converter { grid-template-columns: 1fr auto 1fr 1fr; align-items: end; }
+      }
+      .converter .arrow {
+        font-size: 20px;
+        color: var(--muted);
+        text-align: center;
+        padding-bottom: 10px;
+      }
+      .converter .readout {
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-size: 14px;
+        background: var(--panel-2);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 11px 12px;
+      }
+      .howto {
+        font-size: 14px;
+        color: var(--muted);
+        max-width: 78ch;
+      }
+      .howto b { color: var(--ink); }
+      footer {
+        margin-top: 36px;
+        font-size: 13px;
+        color: var(--muted);
+        border-top: 1px solid var(--line);
+        padding-top: 14px;
+      }
+      @media (max-width: 560px) {
+        th, td { padding: 7px 6px; }
+        table { font-size: 12.5px; }
+        thead th { white-space: normal; font-size: 10.5px; line-height: 1.3; }
+        td.cp { font-size: 11.5px; }
+        caption { padding: 10px 10px 0; font-size: 13.5px; }
+        .wrap { padding: 14px 10px 44px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * { transition: none !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <h1>Audacity interval charts</h1>
+      <p class="lede">
+        Type in a scale&rsquo;s step pattern and get its own intervals worked out for
+        Audacity&rsquo;s Change Pitch &mdash; cents and percent side by side &mdash; with the
+        standard 12-EDO and harmonic reference charts always on the page below.
+      </p>
+
+      <!-- ============ CONTROLS ============ -->
+      <div class="panel controls" role="region" aria-label="Step pattern input">
+        <div class="controls-grid">
+          <div>
+            <label class="field-label" for="pattern">Step pattern</label>
+            <input type="text" id="pattern" value="2 · 5 · 5 · 7 · 5 · 5"
+              autocomplete="off" autocapitalize="off" spellcheck="false"
+              aria-describedby="patternHelp" />
+          </div>
+          <div>
+            <label class="field-label" for="unitMode">Pattern numbers are</label>
+            <select id="unitMode">
+              <option value="octave" selected>Units that fill the octave</option>
+              <option value="semitone">Semitones (100&cent; each)</option>
+              <option value="cent">Cents</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="rootName">Root note</label>
+            <input type="text" id="rootName" value="C" maxlength="4"
+              autocomplete="off" autocapitalize="off" spellcheck="false" />
+          </div>
+        </div>
+        <p id="patternHelp" class="section-note" style="margin:8px 0 0;">
+          Separate the steps with spaces, commas or &middot;&rsquo;s. With &ldquo;units that fill
+          the octave&rdquo;, the steps are added up and 1200&cent; is divided by the total &mdash;
+          so 2&middot;5&middot;5&middot;7&middot;5&middot;5 makes 29 units of 41.4&cent; each.
+        </p>
+        <div class="presets" aria-label="Preset patterns">
+          <span>Try:</span>
+          <button type="button" class="preset" data-pattern="2 5 5 7 5 5">2·5·5·7·5·5</button>
+          <button type="button" class="preset" data-pattern="2 2 1 2 2 2 1">Major 2·2·1·2·2·2·1</button>
+          <button type="button" class="preset" data-pattern="2 1 2 2 1 2 2">Natural minor</button>
+          <button type="button" class="preset" data-pattern="2 1 2 2 1 3 1">Harmonic minor</button>
+          <button type="button" class="preset" data-pattern="2 2 3 2 3">Major pentatonic</button>
+          <button type="button" class="preset" data-pattern="2 2 2 2 2 2">Whole tone</button>
+        </div>
+        <div class="stats" id="stats" aria-live="polite"></div>
+        <div class="error-box" id="errorBox"></div>
+        <div class="strip" id="strip" aria-hidden="true"></div>
+        <p class="strip-caption" id="stripCaption"></p>
+      </div>
+
+      <!-- ============ INTRINSIC ============ -->
+      <section aria-labelledby="intrinsicH">
+        <h2 id="intrinsicH">Your scale&rsquo;s intervals</h2>
+        <p class="section-note">
+          Every degree measured from the root, then every distinct interval the scale
+          contains between any two of its degrees. &ldquo;Change Pitch&rdquo; is the number to
+          type into Audacity for a copy shifted up (&uarr;) or down (&darr;) by that interval.
+        </p>
+        <div class="table-card">
+          <table>
+            <caption id="degreeCaption">Degrees from the root</caption>
+            <thead>
+              <tr>
+                <th scope="col">Degree</th>
+                <th scope="col">Units</th>
+                <th scope="col">Cents</th>
+                <th scope="col">Nearest 12-EDO</th>
+                <th scope="col">Change Pitch</th>
+              </tr>
+            </thead>
+            <tbody id="degreeBody"></tbody>
+          </table>
+        </div>
+        <div class="table-card" style="margin-top:18px;">
+          <table>
+            <caption>All intrinsic intervals (any degree to any degree, within the octave)</caption>
+            <thead>
+              <tr>
+                <th scope="col">Example</th>
+                <th scope="col">Units</th>
+                <th scope="col">Cents</th>
+                <th scope="col">Nearest 12-EDO</th>
+                <th scope="col">Change Pitch</th>
+              </tr>
+            </thead>
+            <tbody id="intrinsicBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ============ CONVERTER ============ -->
+      <section aria-labelledby="convH">
+        <h2 id="convH">Quick converter</h2>
+        <p class="section-note">One interval, either direction &mdash; type in cents or a percent and read the other.</p>
+        <div class="panel">
+          <div class="converter">
+            <div>
+              <label class="field-label" for="centsIn">Cents (signed)</label>
+              <input type="number" id="centsIn" value="-800" step="any" />
+            </div>
+            <div class="arrow" aria-hidden="true">&harr;</div>
+            <div>
+              <label class="field-label" for="pctIn">Change Pitch %</label>
+              <input type="number" id="pctIn" step="any" />
+            </div>
+            <div>
+              <label class="field-label">That is</label>
+              <div class="readout" id="convReadout">&mdash;</div>
+            </div>
+          </div>
+        </div>
+        <p class="howto" style="margin-top:14px;">
+          <b>In Audacity:</b> duplicate the track, select the copy, then
+          <b>Effect &rarr; Pitch and Tempo &rarr; Change Pitch&hellip;</b> and type the percent
+          into the Percent Change box. Negative drops the pitch. Stacking two pitched-down
+          copies under the original is how the triads from your scale are built &mdash; and if
+          a microtonal triad sounds off, the 12-EDO chart below is the 100&cent; fallback.
+        </p>
+      </section>
+
+      <!-- ============ REFERENCES ============ -->
+      <div class="two-col">
+        <section aria-labelledby="edoH">
+          <h2 id="edoH">Standard 12-EDO intervals</h2>
+          <p class="section-note">Equal temperament, 100&cent; per semitone. Always here.</p>
+          <div class="table-card">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Semi.</th>
+                  <th scope="col">Interval</th>
+                  <th scope="col">Cents</th>
+                  <th scope="col">Change Pitch</th>
+                </tr>
+              </thead>
+              <tbody id="edoBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section aria-labelledby="harmH">
+          <h2 id="harmH">Harmonic intervals</h2>
+          <p class="section-note">
+            Just ratios from the harmonic series (5- and 7-limit, plus 11/8). The
+            &ldquo;vs 12-EDO&rdquo; column shows how far each sits from the nearest piano semitone.
+          </p>
+          <div class="table-card">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Ratio</th>
+                  <th scope="col">Interval</th>
+                  <th scope="col">Cents</th>
+                  <th scope="col">vs 12-EDO</th>
+                  <th scope="col">Change Pitch</th>
+                </tr>
+              </thead>
+              <tbody id="harmBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <footer>
+        Percent change follows Audacity&rsquo;s own math: a shift of <i>c</i> cents multiplies
+        frequency by 2<sup>c/1200</sup>, so % = (2<sup>c/1200</sup> &minus; 1) &times; 100.
+        That&rsquo;s why up and down percents for the same interval aren&rsquo;t mirror images.
+      </footer>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        var MINUS = "\u2212";
+        function fmtSigned(n, digits) {
+          var v = Math.abs(n).toFixed(digits);
+          if (n > 0.0000001) return "+" + v;
+          if (n < -0.0000001) return MINUS + v;
+          return v;
+        }
+        function fmtCents(c) {
+          return (Math.round(c * 10) / 10).toFixed(1);
+        }
+        function pctFor(cents) {
+          return (Math.pow(2, cents / 1200) - 1) * 100;
+        }
+        function centsToRatio(cents) {
+          return Math.pow(2, cents / 1200);
+        }
+        // Change Pitch cell: up on line 1, down on line 2 (interval magnitude, cents >= 0)
+        function cpCell(cents) {
+          var up = pctFor(cents);
+          var down = pctFor(-cents);
+          return "<span>\u2191 " + fmtSigned(up, 2) + "%</span><br>" +
+                 "<span class=\"down\">\u2193 " + fmtSigned(down, 2) + "%</span>";
+        }
+        function devClass(dev) {
+          var a = Math.abs(dev);
+          if (a < 2) return "dev-good";
+          if (a <= 15) return "dev-near";
+          return "dev-far";
+        }
+        function devText(dev) {
+          if (Math.abs(dev) < 0.05) return "exact";
+          return fmtSigned(dev, 1) + "\u00A2";
+        }
+
+        /* ---------------- 12-EDO reference ---------------- */
+        var EDO = [
+          { st: 0,  name: "Unison" },
+          { st: 1,  name: "Minor 2nd" },
+          { st: 2,  name: "Major 2nd" },
+          { st: 3,  name: "Minor 3rd" },
+          { st: 4,  name: "Major 3rd" },
+          { st: 5,  name: "Perfect 4th" },
+          { st: 6,  name: "Tritone" },
+          { st: 7,  name: "Perfect 5th" },
+          { st: 8,  name: "Minor 6th" },
+          { st: 9,  name: "Major 6th" },
+          { st: 10, name: "Minor 7th" },
+          { st: 11, name: "Major 7th" },
+          { st: 12, name: "Octave" }
+        ];
+        function nearestEdo(cents) {
+          var st = Math.round(cents / 100);
+          if (st < 0) st = 0;
+          var oct = Math.floor(st / 12);
+          var base = EDO[st % 12];
+          var label = base.name + (st === 12 ? "" : (oct > 0 ? " +oct" : ""));
+          if (st === 12) label = "Octave";
+          return { name: label, dev: cents - st * 100, st: st };
+        }
+
+        var edoBody = document.getElementById("edoBody");
+        var edoHtml = "";
+        EDO.forEach(function (iv) {
+          var cents = iv.st * 100;
+          edoHtml += "<tr" + (iv.st === 0 || iv.st === 12 ? " class=\"root-row\"" : "") + ">" +
+            "<td class=\"num\">" + iv.st + "</td>" +
+            "<td class=\"name-cell\">" + iv.name + "</td>" +
+            "<td class=\"num\">" + cents.toFixed(0) + "</td>" +
+            "<td class=\"cp\">" + cpCell(cents) + "</td></tr>";
+        });
+        edoBody.innerHTML = edoHtml;
+
+        /* ---------------- Harmonic reference ---------------- */
+        var HARM = [
+          { n: 1,  d: 1,  name: "Unison" },
+          { n: 16, d: 15, name: "Minor 2nd" },
+          { n: 10, d: 9,  name: "Whole tone, minor" },
+          { n: 9,  d: 8,  name: "Major 2nd" },
+          { n: 8,  d: 7,  name: "Septimal whole tone" },
+          { n: 7,  d: 6,  name: "Septimal minor 3rd" },
+          { n: 6,  d: 5,  name: "Minor 3rd" },
+          { n: 5,  d: 4,  name: "Major 3rd" },
+          { n: 9,  d: 7,  name: "Septimal major 3rd" },
+          { n: 4,  d: 3,  name: "Perfect 4th" },
+          { n: 11, d: 8,  name: "Undecimal 4th", sub: "11th harmonic" },
+          { n: 7,  d: 5,  name: "Septimal tritone" },
+          { n: 10, d: 7,  name: "Septimal tritone, large" },
+          { n: 3,  d: 2,  name: "Perfect 5th" },
+          { n: 8,  d: 5,  name: "Minor 6th" },
+          { n: 5,  d: 3,  name: "Major 6th" },
+          { n: 7,  d: 4,  name: "Harmonic 7th", sub: "septimal minor 7th" },
+          { n: 9,  d: 5,  name: "Minor 7th, large" },
+          { n: 15, d: 8,  name: "Major 7th" },
+          { n: 2,  d: 1,  name: "Octave" }
+        ];
+        HARM.forEach(function (h) { h.cents = 1200 * Math.log(h.n / h.d) / Math.LN2; });
+        HARM.sort(function (a, b) { return a.cents - b.cents; });
+
+        var harmBody = document.getElementById("harmBody");
+        var harmHtml = "";
+        HARM.forEach(function (h) {
+          var near = nearestEdo(h.cents);
+          harmHtml += "<tr" + (h.n === 1 || (h.n === 2 && h.d === 1) ? " class=\"root-row\"" : "") + ">" +
+            "<td class=\"num\">" + h.n + "/" + h.d + "</td>" +
+            "<td class=\"name-cell\">" + h.name +
+              (h.sub ? "<span class=\"sub\">" + h.sub + "</span>" : "") + "</td>" +
+            "<td class=\"num\">" + fmtCents(h.cents) + "</td>" +
+            "<td class=\"num " + devClass(near.dev) + "\">" + devText(near.dev) + "</td>" +
+            "<td class=\"cp\">" + cpCell(h.cents) + "</td></tr>";
+        });
+        harmBody.innerHTML = harmHtml;
+
+        /* ---------------- Intrinsic scale ---------------- */
+        var patternEl = document.getElementById("pattern");
+        var modeEl = document.getElementById("unitMode");
+        var rootEl = document.getElementById("rootName");
+        var statsEl = document.getElementById("stats");
+        var errorEl = document.getElementById("errorBox");
+        var stripEl = document.getElementById("strip");
+        var stripCapEl = document.getElementById("stripCaption");
+        var degreeBody = document.getElementById("degreeBody");
+        var degreeCaption = document.getElementById("degreeCaption");
+        var intrinsicBody = document.getElementById("intrinsicBody");
+
+        function parsePattern(str) {
+          var matches = String(str).match(/\d+(?:\.\d+)?/g);
+          if (!matches) return null;
+          var nums = matches.map(function (m) { return parseFloat(m); });
+          for (var i = 0; i < nums.length; i++) {
+            if (!(nums[i] > 0)) return null;
+          }
+          return nums;
+        }
+        function fmtUnits(u) {
+          return (Math.round(u * 100) / 100).toString();
+        }
+
+        function render() {
+          var steps = parsePattern(patternEl.value);
+          var root = rootEl.value.trim() || "root";
+          if (!steps || steps.length < 2) {
+            errorEl.textContent = "Enter at least two positive steps \u2014 e.g. 2 \u00B7 5 \u00B7 5 \u00B7 7 \u00B7 5 \u00B7 5.";
+            errorEl.classList.add("show");
+            statsEl.innerHTML = "";
+            stripEl.innerHTML = "";
+            stripCapEl.textContent = "";
+            degreeBody.innerHTML = "";
+            intrinsicBody.innerHTML = "";
+            return;
+          }
+          errorEl.classList.remove("show");
+
+          var total = steps.reduce(function (a, b) { return a + b; }, 0);
+          var mode = modeEl.value;
+          var centsPerUnit, unitNote;
+          if (mode === "semitone") { centsPerUnit = 100; unitNote = "100\u00A2 per unit"; }
+          else if (mode === "cent") { centsPerUnit = 1; unitNote = "1\u00A2 per unit"; }
+          else { centsPerUnit = 1200 / total; unitNote = fmtCents(centsPerUnit) + "\u00A2 per unit"; }
+
+          var spanCents = total * centsPerUnit;
+          statsEl.innerHTML =
+            "<div class=\"stat\"><span>Notes</span><b>" + steps.length + "</b></div>" +
+            "<div class=\"stat\"><span>Total steps</span><b>" + fmtUnits(total) + "</b></div>" +
+            "<div class=\"stat\"><span>Unit size</span><b>" + unitNote + "</b></div>" +
+            "<div class=\"stat\"><span>Full span</span><b>" + fmtCents(spanCents) + "\u00A2</b></div>" +
+            (mode !== "octave"
+              ? "<div class=\"stat\"><span>Octave?</span><b>" +
+                (Math.abs(spanCents - 1200) < 0.05 ? "lands exactly on it" : "doesn\u2019t close on the octave") +
+                "</b></div>"
+              : "");
+
+          // cumulative unit positions of each degree, degree 1 = 0
+          var cum = [0];
+          for (var i = 0; i < steps.length - 1; i++) cum.push(cum[i] + steps[i]);
+
+          // scale strip
+          var stripHtml = "";
+          steps.forEach(function (s, idx) {
+            stripHtml += "<div class=\"seg\" style=\"flex-grow:" + s + "\">" +
+              "<span class=\"u\">" + fmtUnits(s) + "</span>" +
+              "<span class=\"c\">" + fmtCents(s * centsPerUnit) + "\u00A2</span></div>";
+          });
+          stripEl.innerHTML = stripHtml;
+          stripCapEl.textContent = "The pattern laid out left to right \u2014 segment widths are proportional to step size. Degree 1 (" + root + ") sits at the left edge; the pattern wraps back to " + root + " at the right edge.";
+
+          // degree ladder (plus the octave row)
+          degreeCaption.textContent = "Degrees from the root (" + root + ")";
+          var degHtml = "";
+          function degreeRow(label, units, isRoot) {
+            var cents = units * centsPerUnit;
+            var near = nearestEdo(cents);
+            return "<tr" + (isRoot ? " class=\"root-row\"" : "") + ">" +
+              "<td class=\"name-cell\">" + label + "</td>" +
+              "<td class=\"num\">" + fmtUnits(units) + "</td>" +
+              "<td class=\"num\">" + fmtCents(cents) + "</td>" +
+              "<td><span class=\"" + devClass(near.dev) + "\">" + near.name + "</span> " +
+                "<span class=\"sub\" style=\"display:inline;\">(" + devText(near.dev) + ")</span></td>" +
+              "<td class=\"cp\">" + cpCell(cents) + "</td></tr>";
+          }
+          cum.forEach(function (u, idx) {
+            degHtml += degreeRow(
+              idx === 0 ? "1 \u00B7 " + root : String(idx + 1),
+              u, idx === 0);
+          });
+          degHtml += degreeRow("1 \u00B7 " + root + " (octave)", total, true);
+          degreeBody.innerHTML = degHtml;
+
+          // all intrinsic intervals: directed differences modulo the full span
+          var seen = {};
+          var list = [];
+          for (var a = 0; a < cum.length; a++) {
+            for (var b = 0; b < cum.length; b++) {
+              if (a === b) continue;
+              var diff = cum[b] - cum[a];
+              diff = ((diff % total) + total) % total;
+              if (diff === 0) continue;
+              var key = Math.round(diff * 1000);
+              if (!seen[key]) {
+                seen[key] = true;
+                list.push({ units: diff, from: a + 1, to: b + 1 });
+              }
+            }
+          }
+          list.sort(function (x, y) { return x.units - y.units; });
+          var intHtml = "";
+          list.forEach(function (iv) {
+            var cents = iv.units * centsPerUnit;
+            var near = nearestEdo(cents);
+            intHtml += "<tr>" +
+              "<td class=\"num\">deg " + iv.from + " \u2192 " + iv.to + "</td>" +
+              "<td class=\"num\">" + fmtUnits(iv.units) + "</td>" +
+              "<td class=\"num\">" + fmtCents(cents) + "</td>" +
+              "<td><span class=\"" + devClass(near.dev) + "\">" + near.name + "</span> " +
+                "<span class=\"sub\" style=\"display:inline;\">(" + devText(near.dev) + ")</span></td>" +
+              "<td class=\"cp\">" + cpCell(cents) + "</td></tr>";
+          });
+          intrinsicBody.innerHTML = intHtml;
+        }
+
+        patternEl.addEventListener("input", render);
+        modeEl.addEventListener("change", render);
+        rootEl.addEventListener("input", render);
+        var presetBtns = document.querySelectorAll("button.preset");
+        for (var p = 0; p < presetBtns.length; p++) {
+          presetBtns[p].addEventListener("click", function () {
+            patternEl.value = this.getAttribute("data-pattern");
+            modeEl.value = "octave";
+            render();
+            patternEl.focus();
+          });
+        }
+        render();
+
+        /* ---------------- Converter ---------------- */
+        var centsIn = document.getElementById("centsIn");
+        var pctIn = document.getElementById("pctIn");
+        var readout = document.getElementById("convReadout");
+        var updating = false;
+
+        function showReadout(cents) {
+          if (!isFinite(cents)) { readout.textContent = "\u2014"; return; }
+          var semis = cents / 100;
+          var near = nearestEdo(Math.abs(cents));
+          readout.textContent =
+            fmtSigned(semis, 2) + " semitones \u00B7 ratio " +
+            centsToRatio(cents).toFixed(4) + " \u00B7 nearest: " + near.name +
+            " (" + devText(cents >= 0 ? near.dev : near.dev) + ")";
+        }
+        function fromCents() {
+          if (updating) return;
+          updating = true;
+          var c = parseFloat(centsIn.value);
+          pctIn.value = isFinite(c) ? (Math.round(pctFor(c) * 100) / 100) : "";
+          showReadout(c);
+          updating = false;
+        }
+        function fromPct() {
+          if (updating) return;
+          updating = true;
+          var pc = parseFloat(pctIn.value);
+          var c = isFinite(pc) && pc > -100 ? 1200 * Math.log(1 + pc / 100) / Math.LN2 : NaN;
+          centsIn.value = isFinite(c) ? (Math.round(c * 10) / 10) : "";
+          showReadout(c);
+          updating = false;
+        }
+        centsIn.addEventListener("input", fromCents);
+        pctIn.addEventListener("input", fromPct);
+        fromCents();
+      })();
+    </script>
+  </body>
+</html>
